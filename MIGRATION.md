@@ -19,7 +19,7 @@ This document outlines the changes made to modernize the RAG pipeline project, i
 1. **Updated Python Version** - 3.11 → 3.12 across all configs
 2. **Created `.python-version`** - Ensures environment consistency
 3. **Updated Dockerfile** - Python 3.12-slim base images
-4. **Updated CI/CD** - GitHub Actions, Render config
+4. **Updated CI/CD** - GitHub Actions
 5. **Generated `requirements.txt`** - Via uv for future migration
 
 ### ⚠️ Backend (uv Migration - Needs Manual Completion)
@@ -46,7 +46,6 @@ frontend/lib/api.ts                 Added formatDuration, formatCost, formatNumb
 .python-version                     CREATED (content: "3.12")
 pyproject.toml                      python = "^3.12", target-version = "py312"
 Dockerfile                          python:3.12-slim (both stages)
-render.yaml                         PYTHON_VERSION: 3.12.0
 .github/workflows/ci.yml            PYTHON_VERSION: "3.12"
 requirements.txt                    CREATED (175 packages, ready for uv)
 ```
@@ -61,9 +60,9 @@ requirements.txt                    CREATED (175 packages, ready for uv)
 
 The frontend build is now passing locally. Vercel should build successfully with these fixes.
 
-#### Vercel Environment Variables (Required)
+#### Vercel Environment Variables
 ```bash
-NEXT_PUBLIC_API_URL=https://rag-pipeline-api-hksb.onrender.com
+# Set NEXT_PUBLIC_API_URL only when a supported hosted API is available.
 NODE_VERSION=20
 ```
 
@@ -78,14 +77,12 @@ NODE_VERSION=20
 **Status**: ✅ Ready for Linux environments | ⚠️ macOS needs workaround
 
 #### Option A: Deploy Directly (Recommended for Production)
-Deploy to Docker/Render/GitHub Actions - these Linux environments will build successfully.
+Deploy to Docker or GitHub Actions - these Linux environments will build successfully.
 
 ```bash
 # Docker build (should work)
 docker build -t rag-pipeline:latest .
 
-# Render deploy (auto-deploys from GitHub with updated render.yaml)
-git push origin main
 ```
 
 #### Option B: Local macOS Development (Poetry Workaround)
@@ -294,7 +291,7 @@ Total Python Packages: 175 (resolved)
 ### Short-term (Backend)
 1. Test backend build in Docker: `docker build -t rag-pipeline .`
 2. If Docker build succeeds, push to main branch
-3. Monitor Render deployment
+3. Verify the container on the selected host.
 
 ### Long-term (uv Migration)
 1. Wait for `chroma-hnswlib` Python 3.12 support OR

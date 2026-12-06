@@ -3,8 +3,8 @@
 ## Pre-Deployment
 
 - [ ] All tests passing locally (`make quality`)
-- [ ] Environment variables documented in `.env.render.example`
-- [ ] Dependencies locked (`poetry.lock` up to date)
+- [ ] Environment variables documented in `.env.example`
+- [ ] Dependencies locked (`uv.lock` up to date)
 - [ ] README updated with deployment instructions
 - [ ] API documentation generated (FastAPI `/docs` endpoint)
 - [ ] Security audit completed (no exposed secrets)
@@ -12,41 +12,16 @@
 - [ ] Pre-commit hooks configured and working
 - [ ] CI/CD pipeline runs successfully
 
-## Render Backend Deployment
+## Optional backend deployment
 
-### Redis Cache
-- [ ] Redis service created on Render
-- [ ] Region selected (Oregon recommended)
-- [ ] Plan selected (Free/Starter)
-- [ ] Max memory policy set to `allkeys-lru`
-- [ ] Internal Redis URL copied
+A public walkthrough does not require a hosted backend. When operating a separate API, check the following before enabling queries.
 
-### Web Service
-- [ ] Repository connected to Render
-- [ ] Blueprint imported (`render.yaml`) OR manual setup completed
-- [ ] Build command verified: `pip install poetry && poetry install --only main`
-- [ ] Start command verified: `poetry run uvicorn api.main:app --host 0.0.0.0 --port $PORT`
-- [ ] Health check path set to `/healthz`
-- [ ] Auto-deploy enabled on main branch
-
-### Environment Variables
-- [ ] `CORS_ORIGINS` - Set to frontend URL
-- [ ] `REDIS_URL` - Auto-configured from Redis service
-- [ ] `OPENAI_API_KEY` - **REQUIRED** Set manually in Render dashboard
-- [ ] `OPENAI_MODEL` - Set to "gpt-3.5-turbo" (or custom model)
-- [ ] `EMBEDDING_MODEL` - Set to model name
-- [ ] `CHROMA_PERSIST_DIR` - Set to `/opt/render/project/.chroma`
-- [ ] `PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION` - Set to `python`
-- [ ] `HYBRID_WEIGHT_BM25` - Set to 0.5 (or custom value)
-- [ ] `HYBRID_WEIGHT_VECTOR` - Set to 0.5 (or custom value)
-
-### Post-Deployment
-- [ ] Service deployed successfully (check Render dashboard)
-- [ ] Health check passing (`/healthz` returns 200)
-- [ ] Vector store initialized with seed data
-- [ ] Test API endpoint works (`/api/v1/query`)
-- [ ] Logs show no critical errors
-- [ ] Metrics endpoint accessible (`/metrics`)
+- [ ] Build with the locked dependencies and start FastAPI on the host's listening port.
+- [ ] Configure backend-only provider credentials, Redis, persistent Chroma storage and the embedding model.
+- [ ] Allow the frontend origin in FastAPI.
+- [ ] Verify that `/healthz` returns `{"status":"ok"}`.
+- [ ] Confirm that an indexed document can be retrieved through `/api/v1/query`.
+- [ ] Check logs for startup errors and confirm that `/metrics` is available.
 
 ## Vercel Frontend Deployment
 
@@ -63,17 +38,17 @@
 - [ ] Output directory verified (default: `.next`)
 
 ### Environment Variables
-- [ ] `NEXT_PUBLIC_API_URL` - Set to Render backend URL
+- [ ] `NEXT_PUBLIC_API_URL` - Leave unset for a walkthrough, or set to a verified hosted API URL before rebuilding
 - [ ] Other frontend env vars set as needed
 
 ### Post-Deployment
 - [ ] Build successful
 - [ ] Preview deployment tested
 - [ ] Production deployment live
-- [ ] Frontend connects to backend successfully
-- [ ] No CORS errors in browser console
+- [ ] The public `/health` endpoint identifies the frontend. With no hosted API configured, check that the site shows the walkthrough and does not poll or submit queries.
+- [ ] With a hosted backend configured, test a known-document query from the workbench and check for CORS errors.
 
-## End-to-End Testing
+## End-to-End Testing With a Configured Backend
 
 ### Functionality
 - [ ] Test query submission from frontend
@@ -97,7 +72,7 @@
 - [ ] Test on mobile devices
 
 ### Security
-- [ ] HTTPS enabled (automatic on Render/Vercel)
+- [ ] HTTPS enabled on hosted endpoints
 - [ ] CORS configured correctly (no wildcard in production)
 - [ ] No sensitive data in client-side code
 - [ ] API keys secured in environment variables
@@ -105,7 +80,7 @@
 
 ## Monitoring & Observability
 
-- [ ] Render logs accessible and monitored
+- [ ] Logs for deployed services accessible and monitored
 - [ ] Prometheus metrics endpoint working
 - [ ] Error tracking configured (optional: Sentry)
 - [ ] Uptime monitoring configured (optional: UptimeRobot)
@@ -113,7 +88,7 @@
 
 ## Documentation
 
-- [ ] Deployment guide completed (`docs/RENDER_DEPLOYMENT.md`)
+- [ ] Deployment guide completed (`QUICK_START.md`)
 - [ ] README includes deployment section
 - [ ] API documentation accessible at `/docs`
 - [ ] Environment variables documented

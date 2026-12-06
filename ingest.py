@@ -1,7 +1,10 @@
+import os
+
 import requests
 
-# Your Render API URL
-API_URL = "https://rag-pipeline-api-hksb.onrender.com"
+API_URL = os.getenv("API_URL", "").strip().rstrip("/")
+if not API_URL:
+    raise SystemExit("Set API_URL to the API you intend to seed.")
 
 # Test data to ingest
 documents = [

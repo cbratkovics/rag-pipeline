@@ -13,8 +13,10 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 def initialize_deployed_store():
     """Initialize the deployed vector store with seed documents."""
 
-    # Use production URL or fallback to local
-    api_url = os.getenv("API_URL", "https://rag-pipeline-api-hksb.onrender.com")
+    api_url = os.getenv("API_URL", "").strip().rstrip("/")
+    if not api_url:
+        print("Set API_URL to the API you intend to initialize.")
+        return False
     endpoint = f"{api_url}/api/v1/admin/initialize"
 
     print(f"Initializing vector store at: {endpoint}")

@@ -181,7 +181,7 @@ class Settings(BaseSettings):
         """Construct database URL from components with automatic scheme conversion."""
         if isinstance(v, str):
             # Normalize scheme for SQLAlchemy async
-            # Render provides postgres://, but we need postgresql+asyncpg://
+            # Some database URLs use postgres://, but we need postgresql+asyncpg://
             if v.startswith("postgres://"):
                 return "postgresql+asyncpg://" + v[len("postgres://") :]
             elif v.startswith("postgresql://"):

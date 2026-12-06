@@ -3,7 +3,7 @@
 """Initialize vector store with comprehensive seed documents.
 
 This script initializes ChromaDB with diverse documents about RAG, AI, and related topics.
-Works both locally and in production (Render).
+Uses the configured ChromaDB directory.
 """
 
 import logging
@@ -214,23 +214,8 @@ SEED_DOCUMENTS = [
 
 
 def get_persist_dir() -> str:
-    """Get ChromaDB persistence directory, checking both local and Render paths."""
-    # Try multiple possible locations
-    paths = [
-        os.getenv("CHROMA_PERSIST_DIR", ".chroma"),
-        "/opt/render/project/.chroma",
-        ".chroma",
-    ]
-
-    for path in paths:
-        path_obj = Path(path)
-        if path_obj.exists() or path_obj.parent.exists():
-            logger.info(f"Using persist directory: {path}")
-            return path
-
-    # Default to first option
-    logger.info(f"Using default persist directory: {paths[0]}")
-    return paths[0]
+    """Use the configured directory, or the local project default."""
+    return os.getenv("CHROMA_PERSIST_DIR") or ".chroma"
 
 
 def chunk_text(text: str, chunk_size: int = 512, overlap: int = 50) -> list[str]:

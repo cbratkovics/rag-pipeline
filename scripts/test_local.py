@@ -252,7 +252,7 @@ class LocalTester:
         print("=" * 80)
         print("\n  Next steps:")
         print("    1. Run deployment test: python scripts/test_deployment.py")
-        print("    2. Deploy to Render")
+        print("    2. Build the container for your deployment target")
         print("    3. Initialize production: python scripts/init_deployed_store.py")
         print("=" * 80 + "\n")
 

@@ -89,8 +89,10 @@ function HomeContent() {
 
       <section className="border-b border-slate-200 bg-white" aria-label="Backend availability">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4 text-sm">
-          <span>Backend health is checked every 30 seconds.</span>
-          <SystemStatus />
+          {API_BASE_URL ? <>
+            <span>Backend health is checked every 30 seconds.</span>
+            <SystemStatus />
+          </> : <span>Project walkthrough · No hosted API is configured.</span>}
         </div>
       </section>
 
@@ -98,13 +100,13 @@ function HomeContent() {
       <main id="workbench" className="container mx-auto space-y-8 px-4 py-14">
 
         <div className="max-w-2xl">
-          <p className="section-kicker">LIVE WORKBENCH</p>
+          <p className="section-kicker">{API_BASE_URL ? 'LIVE WORKBENCH' : 'PROJECT WALKTHROUGH'}</p>
           <h2 className="mt-3 text-3xl font-semibold tracking-[-0.03em] text-slate-950">Follow an answer from query to evidence.</h2>
-          <p className="mt-3 text-slate-600">Run a sample question to inspect fused retrieval results, source citations, latency, and evaluation signals.</p>
+          <p className="mt-3 text-slate-600">{API_BASE_URL ? 'Run a sample question to inspect retrieved sources and response measurements.' : 'Explore the retrieval design and example dashboards. To run a query against your own documents, start the API and workbench locally.'}</p>
         </div>
 
         {/* Two-Column Layout: Search + Metrics */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {API_BASE_URL ? <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Search (7 cols) */}
           <div className="lg:col-span-7 space-y-6">
             <QueryInterface onSubmit={handleQuery} isLoading={mutation.isPending} />
@@ -178,7 +180,7 @@ function HomeContent() {
               <ROIInline />
             </div>
           </div>
-        </section>
+        </section> : <p><a className="font-semibold underline" href="https://github.com/cbratkovics/rag-pipeline/blob/main/QUICK_START.md">Run the workbench locally</a></p>}
 
         {/* Query History */}
         {currentResult && (
@@ -197,10 +199,10 @@ function HomeContent() {
       </main>
 
       {/* Guided Demo - Floating button */}
-      <GuidedDemo
+      {API_BASE_URL && <GuidedDemo
         onQuerySubmit={(query) => handleQuery(query, { k: 4, top_k_bm25: 8, top_k_vec: 8, rrf_k: 60 }, currentVariant)}
         isQueryLoading={mutation.isPending}
-      />
+      />}
 
       {/* Footer */}
       <footer className="border-t border-gray-200 bg-white mt-16">

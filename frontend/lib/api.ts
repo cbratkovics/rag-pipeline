@@ -3,19 +3,10 @@
 import type { QueryRequest, QueryResponse } from '@/types'
 import { backendResponds } from './backend-health.mjs'
 
-// API Base URL configuration with comprehensive fallback
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "http://localhost:8000"
+export const API_BASE_URL = process.env.RAG_WORKBENCH_API || ''
 
-// Log configuration for debugging (only in development)
-if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
-  console.log('[API Config]', {
-    API_BASE_URL,
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
-    NEXT_PUBLIC_API_BASE_URL: process.env.NEXT_PUBLIC_API_BASE_URL,
-  })
+function requireBackend() {
+  if (!API_BASE_URL) throw new RAGAPIError('No hosted API is configured for this workbench.')
 }
 
 // Custom error class for API errors
@@ -43,6 +34,7 @@ const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
 // Main RAG query function with retry logic
 export async function queryRAG(params: QueryRequest, retries = MAX_RETRIES): Promise<QueryResponse> {
+  requireBackend()
   let lastError: Error | null = null
 
   for (let attempt = 0; attempt <= retries; attempt++) {
@@ -133,6 +125,7 @@ export function checkHealth(): Promise<boolean> {
 
 // Generic JSON API function for other endpoints
 export async function apiJson<T>(path: string, init?: RequestInit): Promise<T> {
+  requireBackend()
   const url = `${API_BASE_URL}${path}`
   const res = await fetch(url, {
     mode: "cors",
@@ -184,6 +177,7 @@ export interface SystemDiagnostics {
 
 // Comprehensive diagnostics function
 export async function runDiagnostics(): Promise<SystemDiagnostics> {
+  requireBackend()
   const checks: DiagnosticResult[] = []
   const timestamp = new Date().toISOString()
 
