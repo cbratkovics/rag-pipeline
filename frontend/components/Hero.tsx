@@ -81,7 +81,7 @@ export default function Hero() {
           <div className="relative overflow-hidden rounded-2xl border border-slate-700/80 bg-slate-950/80 shadow-2xl shadow-cyan-950/30 backdrop-blur">
             <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3 font-mono text-[11px] text-slate-500">
               <div className="flex gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-rose-400/70" /><span className="h-2.5 w-2.5 rounded-full bg-amber-300/70" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" /></div>
-              TRACE / QUERY_7F2A
+              EXAMPLE QUERY TRACE
             </div>
             <div className="space-y-6 p-6 sm:p-8">
               <p className="font-mono text-xs text-cyan-300">$ pipeline.query(&quot;How does hybrid search improve recall?&quot;)</p>

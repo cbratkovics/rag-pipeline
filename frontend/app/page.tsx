@@ -6,19 +6,14 @@ import { AlertCircle } from 'lucide-react'
 import { RefreshCw } from 'lucide-react'
 import { QueryInterface } from '@/components/QueryInterface'
 import { ResultsDisplay } from '@/components/ResultsDisplay'
-import { MetricsPanel } from '@/components/MetricsPanel'
-import { MetricPanel } from '@/components/metrics/MetricPanel'
 import { ROIInline } from '@/components/metrics/ROIInline'
 import { ABDeck } from '@/components/ab/ABDeck'
-import { LiveStatusDot } from '@/components/shared/LiveStatusDot'
-import { RAGASScores } from '@/components/RAGASScores'
 import { SourceCitations } from '@/components/SourceCitations'
 import { SystemStatus } from '@/components/SystemStatus'
-import { HybridSearchBreakdown } from '@/components/HybridSearchBreakdown'
 import { QueryHistory } from '@/components/QueryHistory'
 import { Button } from '@/components/ui/button'
 import { MetricsProvider, useMetrics } from '@/contexts/MetricsContext'
-import { queryRAG, RAGAPIError } from '@/lib/api'
+import { API_BASE_URL, queryRAG, RAGAPIError } from '@/lib/api'
 import type { QueryParams, ABVariant, QueryResponse } from '@/types'
 import Hero from '@/components/Hero'
 import { ComparisonPanel } from '@/components/ComparisonPanel'
@@ -29,7 +24,6 @@ import { ProjectHighlights } from '@/components/ProjectHighlights'
 function HomeContent() {
 
   const [currentResult, setCurrentResult] = useState<QueryResponse | null>(null)
-  const [currentQuestion, setCurrentQuestion] = useState<string>('')
   const [currentVariant, setCurrentVariant] = useState<ABVariant>('baseline')
   const [error, setError] = useState<string | null>(null)
   const metrics = useMetrics()
@@ -46,7 +40,6 @@ function HomeContent() {
       variant: ABVariant
     }) => {
       setError(null)
-      setCurrentQuestion(question)
       return await queryRAG({
         query: question, // Use "query" field instead of "question"
         max_results: params.k,
@@ -59,8 +52,6 @@ function HomeContent() {
       setCurrentResult(data)
       // Record in metrics context
       metrics.addQuery(data, variables.question)
-      // Simulate cache miss for demo purposes (in production, this would come from API)
-      metrics.recordCacheMiss()
     },
     onError: (error: Error) => {
       metrics.recordError()
@@ -96,39 +87,10 @@ function HomeContent() {
       <Hero />
       <ProjectHighlights />
 
-      {/* System Performance Bar */}
-      <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-6 py-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-xs sm:flex sm:text-sm">
-              <div>
-                <span className="text-gray-500">Avg Latency:</span>
-                <span className="font-semibold ml-1 tabular-nums">
-                  {metrics.avgLatency > 0 ? Math.round(metrics.avgLatency) : 450}ms
-                </span>
-              </div>
-              <div>
-                <span className="text-gray-500">Cache Hit:</span>
-                <span className="font-semibold ml-1 text-green-600 tabular-nums">
-                  {((metrics.cacheHits / (metrics.cacheHits + metrics.cacheMisses || 1)) * 100).toFixed(0)}%
-                </span>
-              </div>
-              <div>
-                <span className="text-gray-500">Queries:</span>
-                <span className="font-semibold ml-1 tabular-nums">{metrics.totalQueries}</span>
-              </div>
-              <div>
-                <span className="text-gray-500">A/B Tests:</span>
-                <span className="font-semibold ml-1">3 Active</span>
-              </div>
-            </div>
-            <LiveStatusDot
-              status="operational"
-              showLabel={true}
-              lastChecked="2 seconds ago"
-              uptime="99.95%"
-            />
-          </div>
+      <section className="border-b border-slate-200 bg-white" aria-label="Backend availability">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4 text-sm">
+          <span>Backend health is checked every 30 seconds.</span>
+          <SystemStatus />
         </div>
       </section>
 
@@ -167,7 +129,7 @@ function HomeContent() {
                     <p className="text-xs text-red-600">
                       Make sure the backend is running at{' '}
                       <code className="px-1 py-0.5 bg-red-100 rounded">
-                        {process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}
+                        {API_BASE_URL}
                       </code>
                     </p>
                   </div>
@@ -178,7 +140,6 @@ function HomeContent() {
             {/* Results */}
             {currentResult && (
               <div className="space-y-6">
-                <HybridSearchBreakdown result={currentResult} />
                 <ResultsDisplay result={currentResult} />
                 <SourceCitations result={currentResult} />
               </div>
@@ -191,11 +152,10 @@ function HomeContent() {
                   <span className="text-3xl">🔍</span>
                 </div>
                 <h3 className="text-xl font-semibold text-gray-900">
-                  Ready to search
+                  No query result yet
                 </h3>
                 <p className="text-gray-600 max-w-md mx-auto">
-                  Enter a question above to see hybrid retrieval in action with real-time
-                  metrics and RAGAS evaluation.
+                  When the backend is available, enter a question to inspect its answer and sources.
                 </p>
               </div>
             )}
@@ -204,28 +164,21 @@ function HomeContent() {
           {/* Right Column: Live Metrics (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
             <div className="lg:sticky lg:top-6 space-y-6">
-              <MetricPanel result={currentResult || undefined} />
+              <section className="space-y-3 rounded-xl border bg-white p-5" aria-label="Latest query measurements">
+                <h3 className="text-lg font-semibold">Latest query measurements</h3>
+                {currentResult ? <>
+                  <p>Processing time · {typeof currentResult.processing_time_ms === 'number' ? Math.round(currentResult.processing_time_ms) + ' ms' : 'Unavailable'}</p>
+                  <p>Reported token count · {currentResult.token_count ?? 'Unavailable'}</p>
+                  {Object.entries(currentResult.evaluation_metrics ?? {}).filter(([, value]) => typeof value === 'number').map(([name, value]) => (
+                    <p key={name}>{name.replaceAll('_', ' ')} · {Number(value).toFixed(2)}</p>
+                  ))}
+                  {!Object.keys(currentResult.evaluation_metrics ?? {}).length && <p>No evaluation scores were returned.</p>}
+                </> : <p>Measurements appear after a successful response.</p>}
+              </section>
               <ROIInline />
-              {currentResult && (
-                <RAGASScores result={currentResult} question={currentQuestion} />
-              )}
             </div>
           </div>
         </section>
-
-        {/* A/B Testing Section */}
-        {currentResult && (
-          <section>
-            <ABDeck />
-          </section>
-        )}
-
-        {/* Legacy Metrics Panel - Full Width */}
-        {currentResult && (
-          <section>
-            <MetricsPanel result={currentResult} />
-          </section>
-        )}
 
         {/* Query History */}
         {currentResult && (
@@ -234,17 +187,13 @@ function HomeContent() {
           </section>
         )}
 
-        {/* Performance Comparison Panel */}
-        {currentResult && (
-          <section>
-            <ComparisonPanel result={currentResult} />
-          </section>
-        )}
-
-        {/* Performance Graphs - Always visible */}
-        <section>
-          <PerformanceGraphs latestMetrics={currentResult} />
-        </section>
+        <details className="space-y-4 rounded-xl border bg-white p-5">
+          <summary className="cursor-pointer font-semibold">Example dashboards with simulated data</summary>
+          <p>The charts and experiment summaries below illustrate how the system could be evaluated. Their values do not measure this deployment.</p>
+          <ABDeck />
+          {currentResult && <ComparisonPanel result={currentResult} />}
+          <PerformanceGraphs latestMetrics={null} />
+        </details>
       </main>
 
       {/* Guided Demo - Floating button */}

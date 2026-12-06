@@ -41,6 +41,8 @@ export interface HealthResponse {
 
 // Extended Types for Frontend Display
 export interface SourceMetadata {
+  document?: { id?: string; content?: string; title?: string | null; source?: string; url?: string | null };
+  score?: number;
   id?: string;
   source?: string;
   title?: string;

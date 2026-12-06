@@ -9,7 +9,6 @@ type HealthStatus = 'healthy' | 'unhealthy' | 'checking'
 
 export function SystemStatus() {
   const [status, setStatus] = useState<HealthStatus>('checking')
-  const [lastCheck, setLastCheck] = useState<Date>(new Date())
 
   useEffect(() => {
     // Initial health check
@@ -27,10 +26,8 @@ export function SystemStatus() {
     try {
       const isHealthy = await checkHealth()
       setStatus(isHealthy ? 'healthy' : 'unhealthy')
-      setLastCheck(new Date())
     } catch (error) {
       setStatus('unhealthy')
-      setLastCheck(new Date())
     }
   }
 
@@ -39,7 +36,7 @@ export function SystemStatus() {
       case 'healthy':
         return {
           icon: CheckCircle2,
-          text: 'All Systems Operational',
+          text: 'Backend health endpoint reachable',
           color: 'text-green-600',
           bgColor: 'bg-green-50',
           borderColor: 'border-green-200',
@@ -47,7 +44,7 @@ export function SystemStatus() {
       case 'unhealthy':
         return {
           icon: XCircle,
-          text: 'API Unavailable',
+          text: 'Backend unreachable from this browser',
           color: 'text-red-600',
           bgColor: 'bg-red-50',
           borderColor: 'border-red-200',
@@ -55,7 +52,7 @@ export function SystemStatus() {
       case 'checking':
         return {
           icon: AlertCircle,
-          text: 'Checking Status',
+          text: 'Checking backend health',
           color: 'text-yellow-600',
           bgColor: 'bg-yellow-50',
           borderColor: 'border-yellow-200',
