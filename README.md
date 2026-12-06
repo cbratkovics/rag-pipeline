@@ -3,7 +3,7 @@
 Retrieval‑Augmented Generation (RAG) service engineered like a real product: hybrid retrieval, streaming generation, evaluation (RAGAS), load testing, observability, and deployment artifacts. Built to demonstrate end‑to‑end AI engineering, not just a demo.
 
 **Live Demo:** https://rag-pipeline-eta.vercel.app
-**API Docs (Swagger):** https://rag-pipeline-api-hksb.onrender.com/docs
+**Backend status (December 5, 2026):** The configured Render address returned HTTP 404 for both `/healthz` and `/docs`. Use the local setup below until the hosted service is restored. After deployment, check `/healthz` and a query with a known indexed document before relying on the workbench.
 **Repo:** https://github.com/cbratkovics/rag-pipeline
 
 ---

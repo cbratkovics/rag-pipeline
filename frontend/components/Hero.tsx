@@ -61,12 +61,12 @@ export default function Hero() {
               <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
             </a>
             <a
-              href="https://rag-pipeline-api-hksb.onrender.com/docs"
+              href="https://github.com/cbratkovics/rag-pipeline#readme"
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900/50 px-5 py-3 font-semibold text-white transition hover:border-slate-500"
             >
-              Inspect the API <ArrowUpRight className="h-4 w-4" />
+              Backend status and setup <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
           <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 font-mono text-xs text-slate-400">

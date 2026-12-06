@@ -142,8 +142,8 @@ class HybridRetriever:
 
         return formatted_results  # type: ignore[return-value]
 
+    @staticmethod
     def rrf_combine(
-        self,
         bm25_results: list[tuple[str, str, float, dict]],
         vector_results: list[tuple[str, str, float, dict]],
         k: int = 60,
@@ -191,8 +191,8 @@ class HybridRetriever:
 
         return results
 
+    @staticmethod
     def weighted_combine(
-        self,
         bm25_results: list[tuple[str, str, float, dict]],
         vector_results: list[tuple[str, str, float, dict]],
         bm25_weight: float = 0.5,

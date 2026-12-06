@@ -355,7 +355,7 @@ class ChromaDBVectorStore(VectorStore, LoggerMixin):
         """Initialize ChromaDB vector store."""
         self.settings = get_settings()
         self.collection_name = self.settings.chromadb_collection
-        self.persist_dir = ".chroma"  # Default ChromaDB persist directory
+        self.persist_dir = self.settings.chroma_persist_dir
         self.client: chromadb.ClientAPI | None = None
         self.collection: chromadb.Collection | None = None
         self.dimension = self.settings.embedding_dimension

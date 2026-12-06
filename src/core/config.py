@@ -52,6 +52,7 @@ class Settings(BaseSettings):
     qdrant_port: int = Field(default=6333)
     qdrant_api_key: str | None = Field(default=None)
     qdrant_collection: str = Field(default="rag_documents")
+    chroma_persist_dir: str = Field(default=".chroma")
     chromadb_host: str = Field(default="localhost")
     chromadb_port: int = Field(default=8000)
     chromadb_collection: str = Field(default="rag_documents")

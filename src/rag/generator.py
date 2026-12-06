@@ -75,19 +75,13 @@ class OpenAILLM(BaseLLM):
         Raises:
             Exception: OpenAI API errors
         """
-        # Create completion request
+        return asyncio.run(self.agenerate(prompt, contexts))
+
+    async def agenerate(self, prompt: str, contexts: list[str]) -> str:
         request = CompletionRequest(
             prompt=prompt, contexts=contexts, temperature=0.7, max_tokens=512
         )
-
-        # Run async completion in event loop
-        try:
-            loop = asyncio.get_event_loop()
-        except RuntimeError:
-            loop = asyncio.new_event_loop()
-            asyncio.set_event_loop(loop)
-
-        response = loop.run_until_complete(self._provider.complete(request))
+        response = await self._provider.complete(request)
         return response.text
 
 

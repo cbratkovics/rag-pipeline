@@ -5,9 +5,9 @@ services:
     region: oregon
     buildCommand: |
       pip install --upgrade pip
-      pip install uv==0.5.1
+      pip install uv==0.7.22
       uv sync --frozen --no-dev
-    startCommand: uvicorn src.api.main:app --host 0.0.0.0 --port $PORT
+    startCommand: .venv/bin/uvicorn src.api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /healthz
     disk:
       name: chroma-store
@@ -16,10 +16,15 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: "3.12.0"
-      - key: FRONTEND_CORS_ORIGINS
-        value: https://rag-pipeline-eta.vercel.app,https://*.vercel.app,http://localhost:3000
-      - key: FRONTEND_CORS_ORIGIN_REGEX
-        value: https://.*\.vercel\.app
+      - key: CORS_ORIGINS
+        value: '["https://rag-pipeline-eta.vercel.app"]'
+      - key: VECTOR_STORE_TYPE
+        value: chromadb
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: rag-pipeline-redis
+          property: connectionString
       - key: PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION
         value: python
       - key: OPENAI_MODEL

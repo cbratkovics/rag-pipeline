@@ -6,7 +6,6 @@ from src.rag.retriever import HybridRetriever
 @pytest.mark.unit
 def test_rrf_combine():
     """Test Reciprocal Rank Fusion combination."""
-    retriever = HybridRetriever()
 
     # Mock BM25 results: (id, text, score, metadata)
     bm25_results = [
@@ -23,7 +22,7 @@ def test_rrf_combine():
     ]
 
     # Test RRF combination
-    results = retriever.rrf_combine(bm25_results, vector_results, k=60)
+    results = HybridRetriever.rrf_combine(bm25_results, vector_results, k=60)
 
     # Check results structure
     assert len(results) == 4  # Should have 4 unique documents
@@ -47,7 +46,6 @@ def test_rrf_combine():
 @pytest.mark.unit
 def test_weighted_combine():
     """Test weighted combination of results."""
-    retriever = HybridRetriever()
 
     # Mock BM25 results
     bm25_results = [
@@ -62,7 +60,7 @@ def test_weighted_combine():
     ]
 
     # Test with equal weights
-    results = retriever.weighted_combine(
+    results = HybridRetriever.weighted_combine(
         bm25_results, vector_results, bm25_weight=0.5, vector_weight=0.5
     )
 
@@ -76,7 +74,7 @@ def test_weighted_combine():
         assert scores["vector"] >= 0
 
     # Test with different weights
-    results_bm25_heavy = retriever.weighted_combine(
+    results_bm25_heavy = HybridRetriever.weighted_combine(
         bm25_results, vector_results, bm25_weight=0.8, vector_weight=0.2
     )
 
@@ -88,27 +86,25 @@ def test_weighted_combine():
 @pytest.mark.unit
 def test_empty_results_handling():
     """Test handling of empty result sets."""
-    retriever = HybridRetriever()
 
     # Test with empty BM25 results
-    results = retriever.rrf_combine([], [("doc1", "Text", 0.9, {})], k=60)
+    results = HybridRetriever.rrf_combine([], [("doc1", "Text", 0.9, {})], k=60)
     assert len(results) == 1
     assert results[0][0] == "doc1"
 
     # Test with empty vector results
-    results = retriever.rrf_combine([("doc2", "Text", 5.0, {})], [], k=60)
+    results = HybridRetriever.rrf_combine([("doc2", "Text", 5.0, {})], [], k=60)
     assert len(results) == 1
     assert results[0][0] == "doc2"
 
     # Test with both empty
-    results = retriever.rrf_combine([], [], k=60)
+    results = HybridRetriever.rrf_combine([], [], k=60)
     assert len(results) == 0
 
 
 @pytest.mark.unit
 def test_rrf_k_parameter():
     """Test the effect of different k values in RRF."""
-    retriever = HybridRetriever()
 
     bm25_results = [
         ("doc1", "Text 1", 10.0, {}),
@@ -121,9 +117,9 @@ def test_rrf_k_parameter():
     ]
 
     # Test with different k values
-    results_k10 = retriever.rrf_combine(bm25_results, vector_results, k=10)
-    results_k60 = retriever.rrf_combine(bm25_results, vector_results, k=60)
-    results_k100 = retriever.rrf_combine(bm25_results, vector_results, k=100)
+    results_k10 = HybridRetriever.rrf_combine(bm25_results, vector_results, k=10)
+    results_k60 = HybridRetriever.rrf_combine(bm25_results, vector_results, k=60)
+    results_k100 = HybridRetriever.rrf_combine(bm25_results, vector_results, k=100)
 
     # All should return same documents
     assert len(results_k10) == len(results_k60) == len(results_k100) == 2
