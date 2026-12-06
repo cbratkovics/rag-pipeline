@@ -20,7 +20,7 @@ pytestmark = pytest.mark.skipif(not API_AVAILABLE, reason="API not available")
 
 
 @pytest.fixture
-def client():
+def client(offline_query_io):
     """Create a test client."""
     return TestClient(app)
 

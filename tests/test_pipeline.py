@@ -26,9 +26,17 @@ from src.retrieval.embeddings import EmbeddingManager
 class TestEmbeddingManager:
     """Test embedding manager functionality."""
 
-    def test_embedding_generation(self):
+    @pytest.fixture
+    def local_encoder(self, tmp_path):
+        from sentence_transformers import SentenceTransformer, models
+
+        path = tmp_path / "encoder"
+        SentenceTransformer(modules=[models.BoW(["this", "document", "second"])]).save(str(path))
+        return str(path)
+
+    def test_embedding_generation(self, local_encoder):
         """Test that embeddings are generated correctly."""
-        manager = EmbeddingManager()
+        manager = EmbeddingManager(local_encoder)
         manager.initialize()
 
         text = "This is a test document."
@@ -38,9 +46,9 @@ class TestEmbeddingManager:
         assert len(embedding) > 0
         assert all(isinstance(x, float) for x in embedding)
 
-    def test_batch_embedding(self):
+    def test_batch_embedding(self, local_encoder):
         """Test batch embedding generation."""
-        manager = EmbeddingManager()
+        manager = EmbeddingManager(local_encoder)
         manager.initialize()
 
         texts = ["First document", "Second document", "Third document"]

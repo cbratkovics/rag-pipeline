@@ -5,7 +5,7 @@ from api.main import app
 
 
 @pytest.fixture
-def client():
+def client(offline_query_io):
     """Create test client."""
     # TestClient expects app as first positional argument
     return TestClient(app)
@@ -16,7 +16,7 @@ def test_health_check(client):
     """Test health check endpoint."""
     response = client.get("/healthz")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok"}
+    assert response.json() == {"status": "ok", "service": "rag-pipeline"}
 
 
 @pytest.mark.unit
@@ -48,23 +48,12 @@ def test_query_endpoint_schema(client):
 
     response = client.post("/api/v1/query", json=payload)
 
-    # Should return 200 or 500 (if no index)
-    assert response.status_code in [200, 500]
-
-    if response.status_code == 200:
-        data = response.json()
-
-        # Check required fields
-        assert "answer" in data
-        assert "contexts" in data
-        assert "scores" in data
-        assert "latency_ms" in data
-
-        # Check types
-        assert isinstance(data["answer"], str)
-        assert isinstance(data["contexts"], list)
-        assert isinstance(data["scores"], dict)
-        assert isinstance(data["latency_ms"], int | float)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["answer"] == "Answer from the test provider."
+    assert data["sources"][0]["document"]["content"] == "A published source."
+    assert data["sources"][0]["score"] == 0.8
+    assert data["processing_time_ms"] >= 0
 
 
 @pytest.mark.unit
@@ -75,7 +64,7 @@ def test_query_endpoint_default_params(client):
     response = client.post("/api/v1/query", json=payload)
 
     # Should accept with defaults
-    assert response.status_code in [200, 500]
+    assert response.status_code == 200
 
 
 @pytest.mark.unit
@@ -87,3 +76,28 @@ def test_query_endpoint_invalid_request(client):
 
     # Should return 422 for validation error
     assert response.status_code == 422
+
+
+def test_failed_retrieval_is_not_a_successful_answer(client, monkeypatch):
+    from unittest.mock import AsyncMock
+    from uuid import uuid4
+
+    from src.api.routers import query
+    from src.core.models import ExperimentVariant, QueryResult, QueryStatus
+
+    failed = QueryResult(
+        query_id=uuid4(),
+        query_text="test",
+        answer="",
+        experiment_variant=ExperimentVariant.BASELINE,
+        confidence_score=0.0,
+        processing_time_ms=1.0,
+        token_count=0,
+        cost_usd=0.0,
+        status=QueryStatus.FAILED,
+    )
+    monkeypatch.setattr(
+        query, "process_query_with_hybrid_retriever", AsyncMock(side_effect=RuntimeError)
+    )
+    monkeypatch.setattr(query.rag_pipeline, "process_query", AsyncMock(return_value=failed))
+    assert client.post("/api/v1/query", json={"query": "test"}).status_code == 503

@@ -44,7 +44,7 @@ os.environ.setdefault("LOG_LEVEL", "INFO")
 os.environ.setdefault("CACHE_TTL", "3600")
 os.environ.setdefault("CACHE_TYPE", "redis")
 os.environ.setdefault("MLFLOW_TRACKING_URI", "file:///tmp/mlflow")
-os.environ.setdefault("PROMETHEUS_ENABLED", "false")
+os.environ.setdefault("PROMETHEUS_ENABLED", "true")
 os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 os.environ.setdefault("CORS_ORIGINS", '["*"]')
 
@@ -275,3 +275,30 @@ async def async_test_src_client(test_src_app) -> AsyncGenerator[AsyncClient, Non
     """Create async test client for src/api/main.py."""
     async with AsyncClient(app=test_src_app, base_url="http://test") as client:
         yield client
+
+
+@pytest.fixture
+def offline_query_io(monkeypatch):
+    """Exercise real HTTP routing and response assembly without model downloads or paid calls."""
+    from src.api.routers import query
+    from src.providers.base import CompletionResponse
+    from src.rag.generator import OpenAILLM
+
+    retriever = MagicMock()
+    retriever.collection.count.return_value = 1
+    retriever.retrieve.return_value = {
+        "contexts": ["A published source."],
+        "scores": {"hybrid": [0.8], "bm25": [0.7], "vector": [0.9]},
+        "metadata": [{"title": "Evidence"}],
+    }
+    provider = MagicMock()
+    provider.complete = AsyncMock(
+        return_value=CompletionResponse(
+            text="Answer from the test provider.", tokens_used=8, latency_ms=1.0, model="fixture"
+        )
+    )
+    monkeypatch.setattr("src.rag.generator.get_provider", lambda **kw: provider)
+    llm = OpenAILLM(api_key="test-only")
+    monkeypatch.setattr(query, "get_hybrid_retriever", lambda: retriever)
+    monkeypatch.setattr(query, "get_llm_instance", lambda: llm)
+    return provider

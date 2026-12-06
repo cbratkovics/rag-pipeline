@@ -101,7 +101,7 @@ async def process_query_with_hybrid_retriever(
 
         # Generate answer using LLM
         if llm and contexts:
-            answer = llm.generate(query.text, contexts)
+            answer = await llm.agenerate(query.text, contexts)
             # Estimate token count
             token_count = (
                 len(query.text.split())
@@ -262,6 +262,9 @@ async def process_query(request: QueryRequest, req: Request) -> QueryResponse:
             )
             result = await rag_pipeline.process_query(query, variant)
 
+        if result.status == QueryStatus.FAILED:
+            raise HTTPException(status_code=503, detail="Retrieval or generation unavailable")
+
         # Evaluate if enabled
         evaluation_metrics = None
         if settings.ragas_enabled:
@@ -334,6 +337,8 @@ async def process_query(request: QueryRequest, req: Request) -> QueryResponse:
 
         return response
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error("Query processing failed", error=str(e))
         raise HTTPException(
