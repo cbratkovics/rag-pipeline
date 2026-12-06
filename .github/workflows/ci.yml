@@ -104,7 +104,6 @@ jobs:
       - name: Build production bundle
         env:
           NEXT_TELEMETRY_DISABLED: "1"
-          NEXT_PUBLIC_API_URL: https://rag-pipeline-api-hksb.onrender.com
         run: npm run build
 
   container:

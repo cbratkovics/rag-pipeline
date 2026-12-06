@@ -29,7 +29,7 @@ export default function Hero() {
         </a>
         <div className="flex items-center gap-5 text-sm text-slate-300">
           <a className="hidden transition-colors hover:text-white sm:block" href="#architecture">Architecture</a>
-          <a className="hidden transition-colors hover:text-white sm:block" href="#workbench">Live demo</a>
+          <a className="hidden transition-colors hover:text-white sm:block" href="#workbench">Workbench</a>
           <a
             href="https://github.com/cbratkovics/rag-pipeline"
             target="_blank"
@@ -57,7 +57,7 @@ export default function Hero() {
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <a href="#workbench" className="group inline-flex items-center justify-center gap-2 rounded-lg bg-cyan-300 px-5 py-3 font-semibold text-slate-950 transition hover:bg-cyan-200">
-              Explore the live workbench
+              Explore the workbench
               <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
             </a>
             <a
@@ -66,7 +66,7 @@ export default function Hero() {
               rel="noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900/50 px-5 py-3 font-semibold text-white transition hover:border-slate-500"
             >
-              Backend status and setup <ArrowUpRight className="h-4 w-4" />
+              API setup and hosting <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
           <div className="mt-10 flex flex-wrap gap-x-7 gap-y-3 font-mono text-xs text-slate-400">

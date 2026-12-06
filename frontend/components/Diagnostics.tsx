@@ -25,7 +25,7 @@ export default function Diagnostics() {
   };
 
   useEffect(() => {
-    runTests();
+    if (API_BASE_URL) runTests();
   }, []);
 
   const getStatusColor = (status: DiagnosticResult['status']) => {
@@ -55,6 +55,10 @@ export default function Diagnostics() {
     }
   };
 
+  if (!API_BASE_URL) {
+    return <Card className="p-6"><h1 className="font-semibold">Backend diagnostics</h1>
+      <p>No hosted API is configured. Diagnostics do not run on this deployment.</p></Card>
+  }
   return (
     <Card className="w-full">
       <CardHeader>

@@ -2,9 +2,9 @@
 
 Retrieval‑Augmented Generation (RAG) service engineered like a real product: hybrid retrieval, streaming generation, evaluation (RAGAS), load testing, observability, and deployment artifacts. Built to demonstrate end‑to‑end AI engineering, not just a demo.
 
-**Live Demo:** https://rag-pipeline-eta.vercel.app
-**Backend status (December 5, 2026):** The configured Render address returned HTTP 404 for both `/healthz` and `/docs`. Use the local setup below until the hosted service is restored. After deployment, check `/healthz` and a query with a known indexed document before relying on the workbench.
-**Repo:** https://github.com/cbratkovics/rag-pipeline
+The [public workbench](https://rag-pipeline-eta.vercel.app/) runs on Vercel. It shows the architecture and example dashboards without requiring a hosted API. Live queries and backend checks are enabled only when a supported API URL is configured at build time. Render has been retired.
+
+[Run FastAPI and the workbench locally](QUICK_START.md) · [Repository](https://github.com/cbratkovics/rag-pipeline)
 
 ---
 
@@ -201,8 +201,7 @@ rag-pipeline/
 ├── docs/                   # Quick start / local setup notes
 ├── tests/                  # Unit/integration tests
 ├── Dockerfile
-├── docker-compose.yml
-└── render.yaml
+└── docker-compose.yml
 ```
 
 ---

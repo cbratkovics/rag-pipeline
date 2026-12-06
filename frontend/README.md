@@ -245,7 +245,7 @@ Collapsible accordion for each source:
    ```
 
 2. **Configure Environment**
-   - Set `NEXT_PUBLIC_API_URL` to your backend URL (e.g., Render)
+   - Leave `NEXT_PUBLIC_API_URL` unset for a walkthrough without hosted queries. To connect a verified API, set its public URL and rebuild.
    - Enable Vercel Analytics (optional)
 
 3. **Deploy**

@@ -1,6 +1,9 @@
+const { resolveWorkbenchApi } = require('./lib/workbench-config.cjs')
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  env: { RAG_WORKBENCH_API: resolveWorkbenchApi(process.env) },
   swcMinify: true,
   experimental: {
     workerThreads: false,
