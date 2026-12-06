@@ -1,6 +1,7 @@
 // frontend/lib/api.ts
 
 import type { QueryRequest, QueryResponse } from '@/types'
+import { backendResponds } from './backend-health.mjs'
 
 // API Base URL configuration with comprehensive fallback
 export const API_BASE_URL =
@@ -126,46 +127,8 @@ export async function queryRAG(params: QueryRequest, retries = MAX_RETRIES): Pro
   )
 }
 
-// Health check function with detailed logging
-export async function checkHealth(): Promise<boolean> {
-  try {
-    // Try multiple endpoints for compatibility
-    const endpoints = ['/health', '/healthz', '/api/health', '/health/live']
-
-    console.log('[checkHealth] Testing endpoints:', endpoints)
-
-    for (const endpoint of endpoints) {
-      try {
-        const url = `${API_BASE_URL}${endpoint}`
-        console.log(`[checkHealth] Trying: ${url}`)
-
-        const response = await fetch(url, {
-          method: 'GET',
-          mode: 'cors',
-          credentials: 'omit',
-        })
-
-        console.log(`[checkHealth] ${endpoint} response:`, {
-          status: response.status,
-          ok: response.ok,
-        })
-
-        if (response.ok) {
-          console.log(`[checkHealth] Success with endpoint: ${endpoint}`)
-          return true
-        }
-      } catch (error) {
-        console.log(`[checkHealth] ${endpoint} failed:`, error)
-        // Continue to next endpoint
-      }
-    }
-
-    console.log('[checkHealth] All endpoints failed')
-    return false
-  } catch (error) {
-    console.error('[checkHealth] Unexpected error:', error)
-    return false
-  }
+export function checkHealth(): Promise<boolean> {
+  return backendResponds(API_BASE_URL)
 }
 
 // Generic JSON API function for other endpoints
